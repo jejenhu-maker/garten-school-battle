@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>School Monster Floor Rush</title>
+  <style>
+    :root{
+      --ink:#111018; --cream:#fff4d7; --lime:#b8ff4b; --pink:#ff4fa3; --cyan:#36d7ff; --red:#ff3b3b; --purple:#6f4cff;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0b12;color:var(--cream);font-family:"Trebuchet MS","Comic Sans MS",Verdana,sans-serif;touch-action:none}
+    #game{position:fixed;inset:0;width:100%;height:100%;display:block;background:#111}
+    .screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(circle at 20% 10%,rgba(255,79,163,.28),transparent 35%),radial-gradient(circle at 80% 20%,rgba(54,215,255,.25),transparent 35%),linear-gradient(180deg,#111018,#211a35 65%,#10121d);z-index:20}
+    .hidden{display:none!important}
+    .panel{width:min(980px,96vw);border:5px solid #111;background:rgba(255,244,215,.95);color:var(--ink);border-radius:32px;box-shadow:0 24px 0 #111,0 34px 60px rgba(0,0,0,.55);padding:22px;position:relative;overflow:hidden}
+    .panel:before{content:"";position:absolute;inset:-50%;background:repeating-linear-gradient(-12deg,transparent 0 18px,rgba(255,79,163,.08) 18px 32px);pointer-events:none}
+    .panel>*{position:relative}
+    h1{font-size:clamp(34px,8vw,82px);line-height:.88;margin:4px 0 8px;letter-spacing:-4px;text-transform:uppercase;text-shadow:4px 4px 0 #fff,8px 8px 0 var(--pink)}
+    .subtitle{font-size:clamp(16px,3vw,24px);font-weight:900;background:#111;color:var(--lime);display:inline-block;padding:8px 14px;border-radius:999px;transform:rotate(-1deg);margin-bottom:18px}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0}
+    .card{border:4px solid #111;border-radius:24px;background:#fff;min-height:220px;padding:12px;box-shadow:0 10px 0 #111;cursor:pointer;transition:.12s transform,.12s box-shadow;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+    .card:hover,.card.selected{transform:translateY(-7px) rotate(-1deg);box-shadow:0 17px 0 #111;background:#fffbe7}
+    .portrait{width:100%;height:150px;border:4px solid #111;border-radius:20px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(145deg,#46d9ff,#ffe66d)}
+    .face{width:108px;height:108px;border:5px solid #111;border-radius:48% 52% 45% 55%;position:relative;box-shadow:inset 0 -10px rgba(0,0,0,.12)}
+    .face:before,.face:after{content:"";position:absolute;top:36px;width:18px;height:24px;background:#111;border-radius:50%}
+    .face:before{left:26px}.face:after{right:26px}
+    .mouth{position:absolute;left:33px;top:72px;width:42px;height:18px;border-bottom:7px solid #111;border-radius:0 0 50px 50px}
+    .card:nth-child(1) .face{background:#ffcc4b}.card:nth-child(2) .face{background:#ff7abf;border-radius:42% 58% 60% 40%}.card:nth-child(3) .face{background:#7cff78;border-radius:58% 42% 42% 58%}
+    .card b{font-size:24px;margin-top:10px;text-transform:uppercase}
+    button{font:900 22px/1 "Trebuchet MS",Verdana,sans-serif;border:4px solid #111;border-radius:18px;background:var(--lime);color:#111;padding:16px 22px;box-shadow:0 8px 0 #111;cursor:pointer;text-transform:uppercase}
+    button:active{transform:translateY(6px);box-shadow:0 2px 0 #111}
+    .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.note{font-weight:900;opacity:.78;margin-top:10px}
+    #hud{position:fixed;inset:0;pointer-events:none;z-index:5;padding:14px;display:flex;flex-direction:column;justify-content:space-between}
+    .topbar{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.badge{background:rgba(17,16,24,.82);border:3px solid rgba(255,244,215,.95);border-radius:18px;padding:10px 13px;box-shadow:0 8px 20px rgba(0,0,0,.35);font-weight:900;text-shadow:2px 2px #000}.badge big{font-size:25px;color:var(--lime)}
+    .health{width:180px;height:22px;border:3px solid #fff4d7;background:#221;border-radius:999px;overflow:hidden;margin-top:5px}.health span{display:block;height:100%;background:linear-gradient(90deg,#60ff4b,#ffef4b,#ff3b3b);width:100%}
+    #message{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%) scale(.9);font-size:clamp(36px,9vw,92px);font-weight:1000;letter-spacing:-3px;color:#fff;text-shadow:0 6px 0 #111,0 0 24px var(--pink);z-index:8;opacity:0;transition:.25s opacity,.25s transform;text-align:center;pointer-events:none}.showMsg{opacity:1!important;transform:translate(-50%,-50%) scale(1)!important}
+    .controls{display:flex;justify-content:space-between;align-items:flex-end;gap:18px}.stick{pointer-events:auto;width:126px;height:126px;border:4px solid rgba(255,244,215,.9);border-radius:50%;background:rgba(17,16,24,.35);position:relative;box-shadow:inset 0 0 28px rgba(255,255,255,.12)}.nub{position:absolute;left:50%;top:50%;width:58px;height:58px;background:var(--cyan);border:4px solid #111;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 5px 0 #111}.stick label{position:absolute;left:50%;bottom:-28px;transform:translateX(-50%);font-weight:1000;text-shadow:2px 2px #000}.attack{pointer-events:auto;width:126px;height:126px;border-radius:50%;background:var(--pink);font-size:21px;color:#fff;text-shadow:2px 2px #111}
+    .minihelp{position:fixed;left:14px;bottom:168px;background:rgba(17,16,24,.55);border-radius:12px;padding:8px 10px;font-weight:900;color:#fff4d7;font-size:13px;z-index:6}
+    #stairOverlay{position:fixed;inset:0;background:linear-gradient(180deg,#111018,#34214f);z-index:15;display:none;align-items:center;justify-content:center;overflow:hidden}.stairs{width:min(760px,95vw);height:430px;position:relative;transform:perspective(700px) rotateX(58deg)}.step{position:absolute;left:50%;transform:translateX(-50%);height:54px;border:5px solid #111;border-radius:12px;background:linear-gradient(90deg,#ffcc4b,#ff7abf);box-shadow:0 14px 0 #111}.runner{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);font-size:70px;filter:drop-shadow(0 8px 0 #111);animation:runUp 1.9s linear infinite}@keyframes runUp{0%{bottom:40px}100%{bottom:330px;transform:translateX(-50%) scale(.55)}}
+    @media (max-width:720px){.cards{grid-template-columns:1fr}.card{min-height:160px}.portrait{height:100px}.face{width:78px;height:78px}.face:before,.face:after{top:25px}.face:before{left:18px}.face:after{right:18px}.mouth{left:22px;top:52px}.panel{max-height:92vh;overflow:auto}.minihelp{display:none}}
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="startScreen" class="screen">
+    <div class="panel">
+      <div class="subtitle">School floor battle prototype</div>
+      <h1>Monster Floor Rush</h1>
+      <p class="note">Choose a player. Clear every floor. Go upstairs. Beat Floor 3!</p>
+      <div class="cards" id="playerCards">
+        <div class="card selected" data-player="Rex"><div class="portrait"><div class="face"><span class="mouth"></span></div></div><b>Rex</b></div>
+        <div class="card" data-player="Lulu"><div class="portrait"><div class="face"><span class="mouth"></span></div></div><b>Lulu</b></div>
+        <div class="card" data-player="Max"><div class="portrait"><div class="face"><span class="mouth"></span></div></div><b>Max</b></div>
+      </div>
+      <div class="row"><button id="startBtn">Start Game</button><span class="note">WASD / Arrow keys + Space, or use touch controls.</span></div>
+    </div>
+  </div>
+
+  <div id="endScreen" class="screen hidden">
+    <div class="panel">
+      <div class="subtitle" id="endSub">Game Over</div>
+      <h1 id="endTitle">Try Again!</h1>
+      <p class="note" id="endText">The monsters won this time.</p>
+      <button id="restartBtn">Play Again</button>
+    </div>
+  </div>
+
+  <div id="hud" class="hidden">
+    <div class="topbar">
+      <div class="badge"><big id="floorText">Floor 1</big><br><span id="playerText">Player</span><div class="health"><span id="hpBar"></span></div></div>
+      <div class="badge">Enemies Left<br><big id="enemyText">0</big></div>
+    </div>
+    <div class="minihelp">Move: WASD / Left stick · Look: Mouse / Arrow keys · Attack: Space / Pink button</div>
+    <div class="controls">
+      <div id="moveStick" class="stick"><div class="nub"></div><label>MOVE</label></div>
+      <button id="attackBtn" class="attack">Attack</button>
+    </div>
+  </div>
+
+  <div id="message">Floor Clear!</div>
+  <div id="stairOverlay"><div class="stairs" id="stairs"></div><div class="runner">🏃</div><div id="stairText" class="message"></div></div>
+
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+    const canvas = document.getElementById('game');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    renderer.shadowMap.enabled = true;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x171423);
+    scene.fog = new THREE.Fog(0x171423, 18, 42);
+    const camera = new THREE.PerspectiveCamera(72, innerWidth/innerHeight, .1, 80);
+
+    const clock = new THREE.Clock();
+    const state = { mode:'menu', floor:1, hp:100, player:'Rex', yaw:0, pitch:0, pos:new THREE.Vector3(0,1.7,8), enemies:[], keys:{}, attacking:false, attackCd:0, move:{x:0,y:0}, invuln:0 };
+    const floors = [
+      { count:3, hp:2, speed:.9, big:0, fast:0 },
+      { count:5, hp:3, speed:1.1, big:0, fast:1 },
+      { count:6, hp:3, speed:1.22, big:1, fast:2 }
+    ];
+
+    const ui = {
+      start:document.getElementById('startScreen'), end:document.getElementById('endScreen'), hud:document.getElementById('hud'),
+      floor:document.getElementById('floorText'), enemy:document.getElementById('enemyText'), hp:document.getElementById('hpBar'), player:document.getElementById('playerText'), msg:document.getElementById('message')
+    };
+
+    function resize(){ renderer.setSize(innerWidth, innerHeight); camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); }
+    addEventListener('resize', resize); resize();
+
+    function makeMat(color, rough=1){ return new THREE.MeshStandardMaterial({ color, roughness:rough, metalness:0.02 }); }
+    const mats={ floor:makeMat(0xf3d57b), wall:makeMat(0x60c7ff), locker:makeMat(0xff4fa3), trim:makeMat(0x15131c), door:makeMat(0x76583b), glass:makeMat(0xb8fffb,.35), skin:makeMat(0xffcc4b), white:makeMat(0xffffff), black:makeMat(0x111018), red:makeMat(0xff3434), green:makeMat(0x9dff4a), purple:makeMat(0x7b5cff) };
+
+    function clearScene(){ while(scene.children.length) scene.remove(scene.children[0]); }
+    function school(){
+      clearScene(); state.enemies=[];
+      const hemi = new THREE.HemisphereLight(0xffffff,0x3e2a4e,1.4); scene.add(hemi);
+      const sun = new THREE.DirectionalLight(0xffffff,1.4); sun.position.set(5,9,6); sun.castShadow=true; scene.add(sun);
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(18,.25,48), mats.floor); floor.receiveShadow=true; floor.position.y=-.13; scene.add(floor);
+      const ceiling = new THREE.Mesh(new THREE.BoxGeometry(18,.25,48), makeMat(0x263150)); ceiling.position.y=5.2; scene.add(ceiling);
+      for(const x of [-9,9]){ const wall=new THREE.Mesh(new THREE.BoxGeometry(.32,5.2,48),mats.wall); wall.position.set(x,2.5,0); scene.add(wall); }
+      for(let z=-20; z<=18; z+=8){
+        for(const x of [-8.72,8.72]){
+          const door = new THREE.Mesh(new THREE.BoxGeometry(.18,2.5,2.2), mats.door); door.position.set(x,1.25,z); scene.add(door);
+          const sign = new THREE.Mesh(new THREE.BoxGeometry(.21,.38,1.2), mats.white); sign.position.set(x,2.8,z); scene.add(sign);
+          const locker = new THREE.Mesh(new THREE.BoxGeometry(.42,2.4,1.4), mats.locker); locker.position.set(x*.97,1.2,z+3); scene.add(locker);
+        }
+      }
+      for(let z=-22; z<24; z+=4){ const stripe=new THREE.Mesh(new THREE.BoxGeometry(18.05,.12,.16),mats.trim); stripe.position.set(0,3.15,z); scene.add(stripe); }
+      const stairs = new THREE.Group(); stairs.position.set(0,.05,-22.5); for(let i=0;i<6;i++){ const s=new THREE.Mesh(new THREE.BoxGeometry(6,.32,1.0), makeMat(i%2?0xff7abf:0x36d7ff)); s.position.set(0,i*.28,i*.7); stairs.add(s);} scene.add(stairs);
+      spawnEnemies();
+    }
+
+    function monster(kind, x, z){
+      const g = new THREE.Group(); g.position.set(x,0,z); g.userData = { kind, hp: kind==='big'?7:(kind==='fast'?2:floors[state.floor-1].hp), max: kind==='big'?7:(kind==='fast'?2:floors[state.floor-1].hp), speed: floors[state.floor-1].speed*(kind==='fast'?1.75:(kind==='big'?.65:1)), hitTimer:0 };
+      const body = new THREE.Mesh(new THREE.SphereGeometry(kind==='big'?1.05:.72,32,24), makeMat(kind==='fast'?0x36d7ff:(kind==='big'?0x7b5cff:0xff4fa3))); body.position.y=kind==='big'?1.05:.8; body.castShadow=true; g.add(body);
+      const eyeGeo = new THREE.SphereGeometry(.13,16,12);
+      for(const ex of [-.25,.25]){ const eye = new THREE.Mesh(eyeGeo,mats.white); eye.position.set(ex,body.position.y+.18,.58); g.add(eye); const pupil=new THREE.Mesh(new THREE.SphereGeometry(.055,12,8),mats.black); pupil.position.set(ex,body.position.y+.17,.69); g.add(pupil); }
+      const mouth = new THREE.Mesh(new THREE.BoxGeometry(.38,.08,.05), mats.black); mouth.position.set(0,body.position.y-.25,.72); g.add(mouth);
+      for(const lx of [-.36,.36]){ const leg=new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,.65,12),mats.black); leg.position.set(lx,.28,0); g.add(leg); }
+      const hpBack = new THREE.Mesh(new THREE.BoxGeometry(1.4,.12,.08), mats.black); hpBack.position.set(0,2.15,0); g.add(hpBack);
+      const hp = new THREE.Mesh(new THREE.BoxGeometry(1.32,.08,.09), mats.green); hp.position.set(0,2.15,.01); hp.name='hp'; g.add(hp);
+      scene.add(g); state.enemies.push(g);
+    }
+
+    function spawnEnemies(){
+      const f=floors[state.floor-1]; const spots=[[-5,-10],[4,-12],[0,-17],[-4,-2],[5,0],[0,-6],[-6,-18],[6,-20]]; let idx=0;
+      for(let i=0;i<f.count;i++){ let kind='normal'; if(i<f.fast) kind='fast'; if(i>=f.count-f.big) kind='big'; const p=spots[idx++%spots.length]; monster(kind,p[0],p[1]); }
+    }
+
+    function start(){ state.mode='play'; state.floor=1; state.hp=100; state.pos.set(0,1.7,8); state.yaw=0; state.pitch=0; ui.start.classList.add('hidden'); ui.end.classList.add('hidden'); ui.hud.classList.remove('hidden'); school(); updateHud(); flash('Floor 1'); }
+    document.getElementById('startBtn').onclick=start; document.getElementById('restartBtn').onclick=start;
+    document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{ document.querySelectorAll('.card').forEach(x=>x.classList.remove('selected')); c.classList.add('selected'); state.player=c.dataset.player; });
+
+    addEventListener('keydown',e=>{ state.keys[e.code]=true; if(e.code==='Space') doAttack(); }); addEventListener('keyup',e=>state.keys[e.code]=false);
+    let dragging=false,lastX=0,lastY=0; canvas.addEventListener('pointerdown',e=>{ if(state.mode==='play'){ dragging=true; lastX=e.clientX; lastY=e.clientY; }}); addEventListener('pointerup',()=>dragging=false); addEventListener('pointermove',e=>{ if(dragging&&state.mode==='play'){ state.yaw -= (e.clientX-lastX)*.004; state.pitch -= (e.clientY-lastY)*.003; state.pitch=Math.max(-.55,Math.min(.45,state.pitch)); lastX=e.clientX; lastY=e.clientY; }});
+
+    const stick=document.getElementById('moveStick'), nub=stick.querySelector('.nub'); let stickId=null;
+    stick.addEventListener('touchstart',e=>{ e.preventDefault(); const t=e.changedTouches[0]; stickId=t.identifier; stickMove(t); },{passive:false});
+    stick.addEventListener('touchmove',e=>{ e.preventDefault(); for(const t of e.changedTouches) if(t.identifier===stickId) stickMove(t); },{passive:false});
+    stick.addEventListener('touchend',e=>{ for(const t of e.changedTouches) if(t.identifier===stickId){stickId=null; state.move.x=0;state.move.y=0;nub.style.transform='translate(-50%,-50%)';}}, {passive:false});
+    function stickMove(t){ const r=stick.getBoundingClientRect(); const cx=r.left+r.width/2, cy=r.top+r.height/2; let dx=t.clientX-cx, dy=t.clientY-cy; const len=Math.hypot(dx,dy), max=44; if(len>max){dx=dx/len*max;dy=dy/len*max} state.move.x=dx/max; state.move.y=dy/max; nub.style.transform=`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`; }
+    document.getElementById('attackBtn').onclick=doAttack;
+
+    function doAttack(){ if(state.mode!=='play'||state.attackCd>0) return; state.attackCd=.42; state.attacking=true; setTimeout(()=>state.attacking=false,140); let hit=false; for(const e of [...state.enemies]){ const d=e.position.distanceTo(new THREE.Vector3(state.pos.x,0,state.pos.z)); const camForward = new THREE.Vector3(-Math.sin(state.yaw),0,-Math.cos(state.yaw)); const toEnemy = new THREE.Vector3(e.position.x-state.pos.x,0,e.position.z-state.pos.z).normalize(); const front = toEnemy.dot(camForward) > .25; if(d<2.25 && front){ e.userData.hp--; e.userData.hitTimer=.18; hit=true; const hp=e.getObjectByName('hp'); hp.scale.x=Math.max(.02,e.userData.hp/e.userData.max); hp.position.x=-(1.32*(1-hp.scale.x))/2; if(e.userData.hp<=0){ scene.remove(e); state.enemies=state.enemies.filter(x=>x!==e); } } }
+      flash(hit?'Hit!':'Punch!'); updateHud(); if(state.enemies.length===0) floorClear(); }
+
+    function angleDiff(a,b){ return Math.atan2(Math.sin(a-b), Math.cos(a-b)); }
+    function floorClear(){ state.mode='transition'; flash('Floor Clear!'); setTimeout(()=>{ if(state.floor>=3) win(); else goUpstairs(); },750); }
+    function goUpstairs(){ const o=document.getElementById('stairOverlay'), s=document.getElementById('stairs'); s.innerHTML=''; for(let i=0;i<9;i++){ const st=document.createElement('div'); st.className='step'; st.style.bottom=(i*42)+'px'; st.style.width=(260+i*50)+'px'; s.appendChild(st); } o.style.display='flex'; setTimeout(()=>{ o.style.display='none'; state.floor++; state.hp=Math.min(100,state.hp+18); state.pos.set(0,1.7,8); school(); state.mode='play'; updateHud(); flash('Floor '+state.floor); },2100); }
+    function win(){ state.mode='end'; ui.hud.classList.add('hidden'); document.getElementById('endSub').textContent='You Win!'; document.getElementById('endTitle').textContent='School Clear!'; document.getElementById('endText').textContent='All monsters are gone. Great job!'; ui.end.classList.remove('hidden'); }
+    function lose(){ state.mode='end'; ui.hud.classList.add('hidden'); document.getElementById('endSub').textContent='Game Over'; document.getElementById('endTitle').textContent='Try Again!'; document.getElementById('endText').textContent='Run, punch, and clear the floor!'; ui.end.classList.remove('hidden'); }
+    function flash(text){ ui.msg.textContent=text; ui.msg.classList.add('showMsg'); clearTimeout(flash.t); flash.t=setTimeout(()=>ui.msg.classList.remove('showMsg'),520); }
+    function updateHud(){ ui.floor.textContent='Floor '+state.floor; ui.enemy.textContent=state.enemies.length; ui.hp.style.width=Math.max(0,state.hp)+'%'; ui.player.textContent=state.player; }
+
+    function loop(){ requestAnimationFrame(loop); const dt=Math.min(.033,clock.getDelta()); if(state.mode==='play') update(dt); renderer.render(scene,camera); } loop();
+    function update(dt){ state.attackCd=Math.max(0,state.attackCd-dt); state.invuln=Math.max(0,state.invuln-dt);
+      let mx=state.move.x, my=state.move.y; if(state.keys.KeyW||state.keys.ArrowUp) my=-1; if(state.keys.KeyS||state.keys.ArrowDown) my=1; if(state.keys.KeyA) mx=-1; if(state.keys.KeyD) mx=1; if(state.keys.ArrowLeft) state.yaw+=dt*1.9; if(state.keys.ArrowRight) state.yaw-=dt*1.9;
+      const forward=new THREE.Vector3(-Math.sin(state.yaw),0,-Math.cos(state.yaw)); const right=new THREE.Vector3(Math.cos(state.yaw),0,-Math.sin(state.yaw)); const move=new THREE.Vector3().addScaledVector(forward,-my).addScaledVector(right,mx); if(move.length()>1) move.normalize(); state.pos.addScaledVector(move,dt*5.2); state.pos.x=Math.max(-7.2,Math.min(7.2,state.pos.x)); state.pos.z=Math.max(-21,Math.min(10,state.pos.z));
+      camera.position.copy(state.pos); camera.rotation.order='YXZ'; camera.rotation.y=state.yaw; camera.rotation.x=state.pitch;
+      for(const e of state.enemies){ const to=new THREE.Vector3(state.pos.x-e.position.x,0,state.pos.z-e.position.z); const dist=to.length(); if(dist>.05) to.normalize(); e.position.addScaledVector(to,dt*e.userData.speed); e.lookAt(state.pos.x,e.position.y,state.pos.z); e.userData.hitTimer=Math.max(0,e.userData.hitTimer-dt); e.scale.setScalar(e.userData.hitTimer>0?1.18:1); e.children.forEach((c,i)=>{ if(i>0) c.rotation.z=Math.sin(performance.now()/160+i)*.04; }); if(dist<1.25 && state.invuln<=0){ state.hp-= e.userData.kind==='big'?16:10; state.invuln=.75; flash('Ouch!'); updateHud(); if(state.hp<=0) lose(); } }
+      if(state.attacking){ camera.position.y += Math.sin(performance.now()/45)*.035; }
+    }
+  </script>
+</body>
+</html>
