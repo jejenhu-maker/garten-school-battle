@@ -134,7 +134,7 @@
     }
 
     function monster(kind, x, z){
-      const g = new THREE.Group(); g.position.set(x,0,z); g.userData = { kind, hp: kind==='big'?7:(kind==='fast'?2:floors[state.floor-1].hp), max: kind==='big'?7:(kind==='fast'?2:floors[state.floor-1].hp), speed: floors[state.floor-1].speed*(kind==='fast'?1.75:(kind==='big'?.65:1)), hitTimer:0 };
+      const g = new THREE.Group(); g.position.set(x,0,z); g.userData = { kind, hp: kind==='big'?4:(kind==='fast'?2:floors[state.floor-1].hp), max: kind==='big'?4:(kind==='fast'?2:floors[state.floor-1].hp), speed: floors[state.floor-1].speed*(kind==='fast'?1.75:(kind==='big'?.65:1)), hitTimer:0 };
       const body = new THREE.Mesh(new THREE.SphereGeometry(kind==='big'?1.05:.72,32,24), makeMat(kind==='fast'?0x36d7ff:(kind==='big'?0x7b5cff:0xff4fa3))); body.position.y=kind==='big'?1.05:.8; body.castShadow=true; g.add(body);
       const eyeGeo = new THREE.SphereGeometry(.13,16,12);
       for(const ex of [-.25,.25]){ const eye = new THREE.Mesh(eyeGeo,mats.white); eye.position.set(ex,body.position.y+.18,.58); g.add(eye); const pupil=new THREE.Mesh(new THREE.SphereGeometry(.055,12,8),mats.black); pupil.position.set(ex,body.position.y+.17,.69); g.add(pupil); }
